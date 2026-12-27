@@ -239,4 +239,11 @@ document.addEventListener('click',function(event){
   if(event.target.closest('#lockButton'))lockApp();
 });
 
-setupOrUnlock().catch(()=>{document.getElementById('lockError').textContent='此瀏覽器不支援安全加密，請使用 HTTPS 版本的網站。';});
+if(!window.crypto || !crypto.subtle){
+  document.getElementById('lockError').textContent='此瀏覽器不支援安全加密。請使用最新版 Chrome、Safari 或 Edge，並透過 HTTPS 開啟。';
+}else{
+  setupOrUnlock().catch((err)=>{
+    document.getElementById('lockError').textContent='啟動失敗：請重新整理頁面；若仍無法使用，請回報此畫面。';
+    console.error('My Coach startup error:',err);
+  });
+}
