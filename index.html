@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f8e9ec"><title>My Coach｜我的自我教練</title>
+<meta name="theme-color" content="#f8e9ec"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self';"><title>My Coach｜我的自我教練</title>
 <style>
 :root{--rose:#c8798c;--rose2:#f3dce2;--cream:#fffaf6;--ink:#51464a;--muted:#9b898d;--green:#829b83;--line:#f0e5e3;--soft:#fff4f1}
 *{box-sizing:border-box}body{margin:0;background:#f7f1ed;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif}.app{max-width:560px;min-height:100vh;margin:auto;background:var(--cream);padding-bottom:94px;box-shadow:0 0 30px #8d667018}
@@ -15,9 +15,32 @@ textarea,input,select{width:100%;border:1px solid #eadcda;border-radius:12px;pad
 .tag{display:inline-block;background:#f9ecee;color:#a75e72;border-radius:20px;padding:4px 9px;font-size:10px;margin:2px 0 6px}.week,.month{border:1px solid var(--line);border-radius:15px;padding:13px;margin-top:9px}.week h3,.month h3{font-size:14px;margin:3px 0 5px}.month summary{cursor:pointer;list-style:none}.month summary::-webkit-details-marker{display:none}.month summary:after{content:"＋";float:right;color:var(--rose)}.month[open] summary:after{content:"−"}.question{font-size:17px;font-weight:750;line-height:1.6;margin:10px 0}.record,.bubble{background:var(--soft);border-radius:13px;padding:11px;margin-top:9px;font-size:13px;line-height:1.65;overflow-wrap:anywhere}.bubble{border-radius:15px 15px 15px 4px}.tabs{display:flex;gap:7px;overflow:auto;margin:8px 0}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:8px 11px;color:var(--muted);font-size:12px}.tabs button.active{background:#f8e9ec;color:#a75e72;border-color:#f1d7dd}.hint{font-size:11px;color:#aa969a;margin-top:7px}.row{display:flex;gap:8px}.row>*{flex:1}footer{text-align:center;color:#b09da0;font-size:10px;padding:8px}
 button, summary, input, textarea, select { touch-action: manipulation; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-</style></head>
-<body><div class="app">
-<header><div class="brand">MY COACH · MY GROWTH JOURNEY</div><div class="hello">今天也來照顧自己吧 🌷</div><div class="sub">不追求完美，練習看見自己的選擇、資源與進步。</div></header>
+
+.lock-screen{position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#f8e8eb,#fffaf6);display:flex;align-items:center;justify-content:center;padding:22px}
+.lock-card{width:min(430px,100%);background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 12px 40px #8d667022}
+.lock-card h2{margin:8px 0;color:var(--ink)}.lock-card p{font-size:13px;line-height:1.7;color:var(--muted)}
+.lock-error{min-height:22px;color:#b34f67;font-size:12px;margin-top:8px}
+.security-note{background:#fff4f1;border-radius:12px;padding:10px;font-size:11px;line-height:1.6;color:#8d7479;margin-top:12px}
+</head>
+<body>
+<div id="lockScreen" class="lock-screen">
+  <div class="lock-card">
+    <div class="brand">MY COACH · PRIVATE JOURNAL</div>
+    <h2 id="lockTitle">設定私人密碼</h2>
+    <p id="lockDescription">首次使用請設定至少 8 個字元的密碼。你的紀錄會在這個瀏覽器中加密保存。</p>
+    <label for="lockPassword">密碼</label>
+    <input id="lockPassword" type="password" autocomplete="new-password" minlength="8" placeholder="至少 8 個字元">
+    <div id="confirmWrap">
+      <label for="lockConfirm">再次輸入密碼</label>
+      <input id="lockConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="再次輸入密碼">
+    </div>
+    <button id="unlockButton" class="btn full" type="button">建立私人密碼</button>
+    <div id="lockError" class="lock-error" role="status" aria-live="polite"></div>
+    <div class="security-note">提醒：密碼遺失時，無法解密本機紀錄。請妥善保管密碼，並定期匯出備份。匯出的 JSON 備份檔本身不加密。</div>
+  </div>
+</div>
+<div class="app" id="appRoot" hidden>
+<header><div class="brand">MY COACH · MY GROWTH JOURNEY</div><div class="hello">今天也來照顧自己吧 🌷</div><div class="sub">不追求完美，練習看見自己的選擇、資源與進步。</div><button type="button" class="btn light small" id="lockButton" style="margin-top:12px">鎖定紀錄</button></header>
 <main>
 <section id="home" class="page active">
  <div class="card"><div class="eyebrow">YOUR JOURNEY</div><div class="h2" id="homeMonth">第一個月｜認識自己</div><div class="muted" id="homeTheme">先理解自己的生活型態、改變動機與優勢，再選擇下一步。</div><div class="progress"><span id="progressBar"></span></div><div class="muted" id="progressText">每日紀錄 0 天</div><button type="button" class="btn full" data-page="course">查看課程進度 →</button></div>
@@ -34,119 +57,26 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
  <label>2. 今天的自己，有什麼值得肯定的地方？</label><textarea id="d2" placeholder="你願意肯定自己哪個努力？"></textarea>
  <label>3. 有什麼好的事情，希望明天繼續保持？</label><textarea id="d3" placeholder="選一件想延續的行為……"></textarea>
  <label>今天的心情</label><select id="mood"><option value="">選填</option><option>平靜</option><option>開心</option><option>有成就感</option><option>疲憊</option><option>煩躁</option><option>低落</option><option>焦慮</option></select>
- <button class="btn full" onclick="saveDaily()">儲存每日練習</button><div id="dailyMsg" class="muted"></div></div>
+ <button class="btn full" data-action="save-daily">儲存每日練習</button><div id="dailyMsg" class="muted"></div></div>
 </section>
 <section id="tracker" class="page">
  <div class="card"><div class="eyebrow">HEALTH CHECK-IN</div><div class="h2">我的健康生活紀錄</div><p class="muted">用來觀察趨勢，不是評分。可以只填今天想記錄的項目。</p>
  <label>日期</label><input type="date" id="tDate">
  <div class="grid"><div><label>飲水量（ml）</label><input type="number" id="water" min="0" placeholder="例如 1500"></div><div><label>睡眠（小時）</label><input type="number" id="sleep" min="0" max="24" step=".5" placeholder="例如 7.5"></div><div><label>步數</label><input type="number" id="steps" min="0" placeholder="例如 6000"></div><div><label>運動（分鐘）</label><input type="number" id="exercise" min="0" placeholder="例如 20"></div><div><label>體重（kg，選填）</label><input type="number" id="weight" min="0" step=".1" placeholder="例如 65.2"></div><div><label>腰圍（cm，選填）</label><input type="number" id="waist" min="0" step=".1" placeholder="例如 82"></div></div>
  <label>飲食／身體感受／其他觀察</label><textarea id="note" placeholder="例如：今天吃飯有留意飽足感；下午精神比較好……"></textarea>
- <button class="btn full" onclick="saveTracker()">儲存健康紀錄</button><div id="trackerMsg" class="muted"></div></div>
+ <button class="btn full" data-action="save-tracker">儲存健康紀錄</button><div id="trackerMsg" class="muted"></div></div>
  <div class="card"><div class="eyebrow">RECENT CHECK-INS</div><div class="h2">最近紀錄</div><div id="trackerList" class="muted">尚無健康紀錄。</div></div>
 </section>
 <section id="coach" class="page">
- <div class="card"><div class="eyebrow">COACHING CORNER</div><div class="h2">陪你思考的 Coach 🤍</div><p class="muted">先寫下困擾或想法，再選擇一個反思方向。此版本使用預設引導問題，尚未連接真正的生成式 AI。</p><label>我現在想談的是……</label><textarea id="coachInput" placeholder="例如：這週很難維持運動習慣……"></textarea><div class="tabs"><button class="active" onclick="setMode('explore',this)">探索原因</button><button onclick="setMode('strength',this)">看見優勢</button><button onclick="setMode('action',this)">下一步行動</button></div><button class="btn full" onclick="askCoach()">給我一個教練問題</button><div id="coachReply" class="bubble" style="display:none"></div><label>我的想法／下一步</label><textarea id="coachReflection" placeholder="把想到的答案記下來……"></textarea><button class="btn light full" onclick="saveCoach()">儲存這次對話筆記</button><div id="coachMsg" class="muted"></div></div>
+ <div class="card"><div class="eyebrow">COACHING CORNER</div><div class="h2">陪你思考的 Coach 🤍</div><p class="muted">先寫下困擾或想法，再選擇一個反思方向。此版本使用預設引導問題，尚未連接真正的生成式 AI。</p><label>我現在想談的是……</label><textarea id="coachInput" placeholder="例如：這週很難維持運動習慣……"></textarea><div class="tabs"><button class="active" data-mode="explore">探索原因</button><button data-mode="strength">看見優勢</button><button data-mode="action">下一步行動</button></div><button class="btn full" data-action="ask-coach">給我一個教練問題</button><div id="coachReply" class="bubble" style="display:none"></div><label>我的想法／下一步</label><textarea id="coachReflection" placeholder="把想到的答案記下來……"></textarea><button class="btn light full" data-action="save-coach">儲存這次對話筆記</button><div id="coachMsg" class="muted"></div></div>
 </section>
 <section id="growth" class="page">
  <div class="card"><div class="eyebrow">MY GROWTH JOURNAL</div><div class="h2">我的成長日記</div><p class="muted">回顧自己做過的努力，健康不只由體重決定。</p><div id="records">完成每日練習後，紀錄會出現在這裡。</div></div>
- <div class="card"><div class="eyebrow">WEEKLY CHECK-IN</div><div class="h2">每週 Coach 回顧</div><label>這週我做得最好的事情是？</label><textarea id="w1"></textarea><label>這週遇到什麼困難？我如何回應？</label><textarea id="w2"></textarea><label>下週我想繼續保持的一件事是？</label><textarea id="w3"></textarea><button class="btn full" onclick="saveWeekly()">儲存每週回顧</button><div id="weeklyMsg" class="muted"></div><div class="divider"></div><div class="eyebrow">WEEKLY HISTORY</div><div id="weeklyHistory" class="muted">尚無週回顧。</div></div>
- <div class="card"><div class="eyebrow">YOUR DATA</div><div class="h2">資料備份</div><p class="muted">目前資料保存在這個瀏覽器。可匯出 JSON 備份；清除瀏覽器資料前請先備份。</p><button class="btn light" onclick="exportData()">匯出我的紀錄</button><label>匯入備份檔</label><input type="file" id="importFile" accept=".json,application/json" onchange="importData(event)"><div id="backupMsg" class="hint"></div></div>
+ <div class="card"><div class="eyebrow">WEEKLY CHECK-IN</div><div class="h2">每週 Coach 回顧</div><label>這週我做得最好的事情是？</label><textarea id="w1"></textarea><label>這週遇到什麼困難？我如何回應？</label><textarea id="w2"></textarea><label>下週我想繼續保持的一件事是？</label><textarea id="w3"></textarea><button class="btn full" data-action="save-weekly">儲存每週回顧</button><div id="weeklyMsg" class="muted"></div><div class="divider"></div><div class="eyebrow">WEEKLY HISTORY</div><div id="weeklyHistory" class="muted">尚無週回顧。</div></div>
+ <div class="card"><div class="eyebrow">YOUR DATA</div><div class="h2">資料備份</div><p class="muted">紀錄使用 AES-GCM 加密保存在此瀏覽器。備份 JSON 是未加密檔案，請妥善保管；不要上傳到公開 GitHub。</p><button class="btn light" data-action="export-data">匯出我的紀錄</button><label>匯入備份檔</label><input type="file" id="importFile" accept=".json,application/json"><div id="backupMsg" class="hint"></div></div>
 </section>
 </main><footer>My Coach · 溫柔地覺察，持續地練習</footer>
 <nav class="nav">
 <button type="button" class="active" data-page="home"><span>⌂</span>首頁</button><button type="button" data-page="course"><span>▤</span>課程</button><button type="button" data-page="daily"><span>✎</span>每日</button><button type="button" data-page="tracker"><span>♡</span>健康紀錄</button><button type="button" data-page="coach"><span>☁</span>Coach</button><button type="button" data-page="growth"><span>❀</span>成長</button>
 </nav></div>
-<script>
-const curriculum = document.getElementById('curriculum');
-const dailyMsg = document.getElementById('dailyMsg');
-const d1 = document.getElementById('d1');
-const d2 = document.getElementById('d2');
-const d3 = document.getElementById('d3');
-const mood = document.getElementById('mood');
-const trackerMsg = document.getElementById('trackerMsg');
-const tDate = document.getElementById('tDate');
-const water = document.getElementById('water');
-const sleep = document.getElementById('sleep');
-const steps = document.getElementById('steps');
-const exercise = document.getElementById('exercise');
-const weight = document.getElementById('weight');
-const waist = document.getElementById('waist');
-const note = document.getElementById('note');
-const coachReply = document.getElementById('coachReply');
-const coachInput = document.getElementById('coachInput');
-const coachReflection = document.getElementById('coachReflection');
-const coachMsg = document.getElementById('coachMsg');
-const w1 = document.getElementById('w1');
-const w2 = document.getElementById('w2');
-const w3 = document.getElementById('w3');
-const weeklyMsg = document.getElementById('weeklyMsg');
-const daysCount = document.getElementById('daysCount');
-const weeklyCount = document.getElementById('weeklyCount');
-const habitCount = document.getElementById('habitCount');
-const progressText = document.getElementById('progressText');
-const progressBar = document.getElementById('progressBar');
-const records = document.getElementById('records');
-const weeklyHistory = document.getElementById('weeklyHistory');
-const trackerList = document.getElementById('trackerList');
-const backupMsg = document.getElementById('backupMsg');
-const dateLabel = document.getElementById('dateLabel');
-const todayQ = document.getElementById('todayQ');
-const KEY='mycoach_v2';
-const months=[
-['認識自己，啟動改變','觀察生活型態、改變動機與個人優勢',['認識現在的自己','找到改變的動機','發現自己的優勢','設定一個小目標']],
-['飲食覺察','了解飲食模式與進食情境',['我的飲食日常','辨識飢餓與飽足','留意進食情境與線索','不批判地記錄飲食']],
-['建立健康飲食','練習可持續的均衡飲食選擇',['認識食物多樣性','餐盤與份量概念','外食情境的選擇','規劃容易做到的一餐']],
-['增加身體活動','找到適合自己的活動方式',['認識目前活動量','活動的好處與障礙','從小量開始累積','設計每週活動計畫']],
-['自我監測','用紀錄了解趨勢與回饋',['選擇要追蹤的指標','練習規律紀錄','讀懂自己的趨勢','用資料調整行動']],
-['目標設定與行動計畫','把意願轉成具體可執行的步驟',['SMART 目標','拆解行動步驟','安排提示與支持','檢視並調整目標']],
-['情緒、壓力與進食','理解情緒和環境如何影響選擇',['辨識壓力訊號','情緒與進食的關係','建立替代照顧方式','練習自我接納']],
-['問題解決','面對障礙時找到可行方案',['辨識障礙','腦力激盪解法','評估可行性','實驗並修正方案']],
-['支持系統與環境','讓環境與人際支持健康選擇',['盤點支持資源','提出具體請求','調整生活環境','建立支持提醒']],
-['維持動機','在忙碌與變化中持續前進',['回顧已累積的改變','辨識動機起伏','慶祝非體重成果','更新個人理由']],
-['預防中斷與重新開始','把中斷視為學習而非失敗',['辨識高風險情境','預先準備應對策略','偏離計畫後重新開始','建立自己的備案']],
-['長期自我管理','整合方法，成為自己的健康教練',['回顧一年的學習','整理有效策略','設計長期維持計畫','寫給未來自己的信']]
-];
-let coachMode='explore';
-const fallbackStore = {};
-function storageGet(key){
-  try { return window.localStorage.getItem(key); }
-  catch(e) { return Object.prototype.hasOwnProperty.call(fallbackStore,key) ? fallbackStore[key] : null; }
-}
-function storageSet(key,value){
-  try { window.localStorage.setItem(key,value); }
-  catch(e) { fallbackStore[key] = value; }
-}
-function db(){
-  try { return JSON.parse(storageGet(KEY) || '{"daily":{},"weekly":{},"tracker":{},"coach":[]}'); }
-  catch(e) { return {daily:{},weekly:{},tracker:{},coach:[]}; }
-}
-function put(x){ storageSet(KEY,JSON.stringify(x)); }
-function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function esc(s){return String(s||'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='growth'||id==='tracker')render()}
-document.addEventListener('click', function(event){
-  const button = event.target.closest('[data-page]');
-  if (!button) return;
-  const page = button.getAttribute('data-page');
-  if (document.getElementById(page)) {
-    show(page);
-    window.scrollTo(0, 0);
-  }
-});
-
-function buildCourses(){curriculum.innerHTML=months.map((m,i)=>`<details class="month" ${i===0?'open':''}><summary><span class="tag">MONTH ${String(i+1).padStart(2,'0')}</span><h3>${m[0]}</h3><div class="muted">${m[1]}</div></summary>${m[2].map((w,j)=>`<div class="week"><b>Week ${j+1}｜${w}</b><p class="muted">${weekDesc(i,j)}</p><button class="btn light small" onclick="openWeek(${i},${j})">查看本週練習</button></div>`).join('')}</details>`).join('')}
-function weekDesc(i,j){let a=[['先觀察日常，不急著改變。','探索自己想改變的真正理由。','找出曾經做得到的事與個人資源。','把方向化成一個可行的小行動。']];return (a[0][j]&&i===0)?a[0][j]:'閱讀主題後，完成一項小練習，並在每週回顧中記下觀察與下一步。'}
-function openWeek(i,j){alert('MONTH '+(i+1)+'｜Week '+(j+1)+'\\n'+months[i][2][j]+'\\n\\n本週建議：\\n1. 留意自己在這個主題上的日常經驗。\\n2. 記錄一個具體例子。\\n3. 選擇一個小而可行的練習。\\n\\n請到「每日」及「成長」頁面留下紀錄。')}
-function saveDaily(){let x=db();x.daily[today()]={a1:d1.value,a2:d2.value,a3:d3.value,mood:mood.value};put(x);dailyMsg.textContent='已儲存今天的練習。謝謝你願意停下來照顧自己。';render()}
-function saveTracker(){let x=db(),date=tDate.value||today();x.tracker[date]={water:water.value,sleep:sleep.value,steps:steps.value,exercise:exercise.value,weight:weight.value,waist:waist.value,note:note.value};put(x);trackerMsg.textContent='健康紀錄已儲存。數字是觀察工具，不是對自己的評價。';render()}
-function saveWeekly(){let x=db();x.weekly[today()]={w1:w1.value,w2:w2.value,w3:w3.value};put(x);weeklyMsg.textContent='本週回顧已儲存。';render()}
-function setMode(m,b){coachMode=m;document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
-function askCoach(){let p={explore:'你覺得目前最主要的困難是什麼？什麼情境下最容易發生？',strength:'過去有沒有一次你成功面對類似情況？當時你運用了哪些能力或資源？',action:'如果把下一步縮小到 10 分鐘內能完成，你願意嘗試什麼？'};coachReply.style.display='block';coachReply.textContent=(coachInput.value.trim()?'謝謝你願意分享。':'我們可以從任何一個小地方開始。')+' '+p[coachMode]}
-function saveCoach(){let x=db();x.coach.unshift({date:today(),topic:coachInput.value,reflection:coachReflection.value});put(x);coachMsg.textContent='這次反思已儲存。'}
-function render(){let x=db(),ds=Object.entries(x.daily).sort((a,b)=>b[0].localeCompare(a[0])),ts=Object.entries(x.tracker).sort((a,b)=>b[0].localeCompare(a[0]));daysCount.textContent=ds.length;weeklyCount.textContent=Object.keys(x.weekly).length;habitCount.textContent=ts.length;progressText.textContent='已完成 '+ds.length+' 天每日練習';progressBar.style.width=Math.min(100,ds.length/30*100)+'%';records.innerHTML=ds.length?ds.map(([date,v])=>`<div class="record"><b>${date}</b>${v.mood?' · '+esc(v.mood):''}<br>照顧自己：${esc(v.a1)}<br>值得肯定：${esc(v.a2)}<br>想持續：${esc(v.a3)}</div>`).join(''):'完成每日練習後，紀錄會出現在這裡。';weeklyHistory.innerHTML=Object.entries(x.weekly).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,v])=>`<div class="record"><b>${d}</b><br>做得好的事：${esc(v.w1)}<br>遇到的困難：${esc(v.w2)}<br>下週保持：${esc(v.w3)}</div>`).join('')||'尚無週回顧。';trackerList.innerHTML=ts.slice(0,10).map(([d,v])=>`<div class="record"><b>${d}</b><br>飲水 ${esc(v.water||'—')} ml · 睡眠 ${esc(v.sleep||'—')} 小時<br>步數 ${esc(v.steps||'—')} · 運動 ${esc(v.exercise||'—')} 分鐘<br>體重 ${esc(v.weight||'—')} kg · 腰圍 ${esc(v.waist||'—')} cm<br>${esc(v.note)}</div>`).join('')||'尚無健康紀錄。'}
-function exportData(){let blob=new Blob([JSON.stringify(db(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-coach-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href);backupMsg.textContent='備份檔已準備下載。'}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(!v.daily||!v.weekly)throw 0;storageSet(KEY,JSON.stringify(v));backupMsg.textContent='匯入成功，已更新紀錄。';render()}catch(err){backupMsg.textContent='檔案格式不正確，請選擇 My Coach 匯出的 JSON。'}};r.readAsText(f)}
-dateLabel.textContent='日期：'+today();tDate.value=today();todayQ.textContent=['今天，做了什麼照顧自己的事情？','今天的自己，有什麼值得肯定的地方？','今天保持了什麼好的行為？','今天有什麼小小的進步？'][new Date().getDate()%4];
-let saved=db().daily[today()];if(saved){d1.value=saved.a1||'';d2.value=saved.a2||'';d3.value=saved.a3||'';mood.value=saved.mood||''}
-buildCourses();render();
-</script></body></html>
+<script src="./app.js" defer></script></body></html>
